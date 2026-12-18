@@ -161,6 +161,25 @@ describe("getDefinitions", () => {
     );
   });
 
+  it("should not error about missing token when url and instanceId are provided", async () => {
+    mockFetch.mockResolvedValue({ json: () => ({ version: 1, features: [] }) });
+
+    await getDefinitions({
+      url: "http://example.com/api/client/features",
+      appName: "my-awesome-app",
+      instanceId: "my-instance-id",
+    });
+
+    expect(mockConsole.error).not.toHaveBeenCalled();
+    expect(mockConsole.warn).not.toHaveBeenCalled();
+    const [, options] = mockFetch.mock.calls[0];
+    expect(options.headers).not.toHaveProperty("authorization");
+    expect(options.headers).toHaveProperty(
+      "unleash-instanceid",
+      "my-instance-id"
+    );
+  });
+
   it('should not set default token when "instanceId" is set', () => {
     getDefinitions({
       instanceId: "my-instance-id",
