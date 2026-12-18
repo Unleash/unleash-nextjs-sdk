@@ -86,7 +86,11 @@ export const getDefinitions = async (
       "Provide a URL or set UNLEASH_SERVER_API_URL environment variable."
     );
   }
-  if (token === defaultToken) {
+  // The fallback token is only actually sent when no instanceId is
+  // configured (see sendAuthorizationToken below). When the caller
+  // authenticates with an instanceId instead, the token is optional,
+  // so don't error about it being missing.
+  if (token === defaultToken && !instanceId) {
     console.error(
       "Using fallback default token. Pass token or set UNLEASH_SERVER_API_TOKEN environment variable."
     );
